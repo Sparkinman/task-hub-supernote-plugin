@@ -113,6 +113,7 @@ import {
   setConfig,
   toggleCalendar,
   forgetCollections,
+  restorableDay,
   pruneContainers,
   sameCollection,
   toggleCollection,
@@ -1616,9 +1617,11 @@ export default function App(): React.JSX.Element {
         // seconds after the panel is usable, and applying it then undoes a day
         // the user has already chosen. The raw setters, so restoring the
         // bookmark does not itself count as moving the calendar.
-        if (stored.lastDay && !calendarMovedRef.current) {
-          setDayState(stored.lastDay);
-          const d = new Date(`${stored.lastDay}T00:00:00`);
+        // Only on the day it was written: see `restorableDay`.
+        const bookmark = restorableDay(stored);
+        if (bookmark && !calendarMovedRef.current) {
+          setDayState(bookmark);
+          const d = new Date(`${bookmark}T00:00:00`);
           setViewState({year: d.getFullYear(), month: d.getMonth()});
         }
         // Tasks and events only. The note folders are walked when the calendar
@@ -1723,8 +1726,10 @@ export default function App(): React.JSX.Element {
    */
   const leaveForNote = useCallback(() => {
     const cfg = getConfig();
-    if (cfg.lastDay !== day) {
-      const next = {...cfg, lastDay: day};
+    // Written every time, not only when the day differs: the timestamp is what
+    // keeps the bookmark alive, and an unchanged day still needs a fresh one.
+    {
+      const next = {...cfg, lastDay: day, lastDayAt: Date.now()};
       setConfig(next);
       // Never allowed to block or fail the handover: the note opening is what
       // the user asked for, and losing the bookmark is not worth a message.

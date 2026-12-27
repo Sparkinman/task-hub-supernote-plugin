@@ -108,8 +108,12 @@ export interface ServerConfig {
    * files, documents, images and URLs, and none of them is "come back here". So
    * the nearest thing to a back button is for the plugin to reopen on the day it
    * was left, which is what this remembers. Empty means "start on today".
+   *
+   * Only honoured on the day it was written — see `restorableDay`.
    */
   lastDay: string;
+  /** When `lastDay` was written, in ms since the epoch. 0 means never. */
+  lastDayAt: number;
 }
 
 export const EMPTY_CONFIG: ServerConfig = {
@@ -139,7 +143,30 @@ export const EMPTY_CONFIG: ServerConfig = {
   meetingNote: {...DEFAULT_MEETING_NOTE},
   meetingLinks: {},
   lastDay: '',
+  lastDayAt: 0,
 };
+
+/**
+ * The day to reopen the calendar on, or null for today.
+ *
+ * The bookmark is a back button for the trip into a note, not a standing
+ * preference, so it lapses at midnight. Before it did, a cold start — the first
+ * opening after the tablet had been switched off — went back to whatever day
+ * was last left for a note, however long ago that was: one user's calendar
+ * opened on September every morning in December. A bookmark with no timestamp
+ * was written by a build that had this bug, and is ignored for the same reason.
+ */
+export function restorableDay(config: ServerConfig, now: Date = new Date()): string | null {
+  if (!config.lastDay || !config.lastDayAt) {
+    return null;
+  }
+  const saved = new Date(config.lastDayAt);
+  const sameDay =
+    saved.getFullYear() === now.getFullYear() &&
+    saved.getMonth() === now.getMonth() &&
+    saved.getDate() === now.getDate();
+  return sameDay ? config.lastDay : null;
+}
 
 /**
  * Anything at all to draw on the Calendar tab.

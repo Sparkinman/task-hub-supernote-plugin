@@ -138,6 +138,10 @@ export function sanitise(raw: unknown): Partial<ServerConfig> {
       typeof value.lastDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDay)
         ? value.lastDay
         : undefined,
+    lastDayAt:
+      typeof value.lastDayAt === 'number' && Number.isFinite(value.lastDayAt)
+        ? value.lastDayAt
+        : undefined,
   });
 }
 

@@ -1,18 +1,31 @@
-# Task Hub — state as of 2026-09-21
+# Task Hub — state as of 2026-12-27
 
 Working Supernote plugin, installed and in real use. `pluginID vfmnvjq0i1hxf8gu`.
-`tsc` and eslint clean, all verified 2026-09-21.
-Current build **0.82.0** (versionCode 125). **626 tests across 38 suites.**
+`tsc` and eslint clean, all verified 2026-12-27.
+Current build **0.82.1** (versionCode 126). **630 tests across 38 suites.**
 
 **Published** at <https://github.com/Sparkinman/task-hub-supernote-plugin> (public, `main`),
-**licensed GPLv3**. **v0.82.0 is released and marked Latest**, with `TaskHub-0.82.0.snplg`
+**licensed GPLv3**. **v0.82.1 is released and marked Latest**, with `TaskHub-0.82.1.snplg`
 attached. `main` is pushed and clean.
 
-**0.82.0 is confirmed on hardware.** Installed and checked on the device on 2026-09-21: the
-meeting booked in Eastern time that prompted the work now reads at the local hour. The
-timezone fix is settled, and no follow-up build is outstanding.
+**0.82.1 is not yet confirmed on hardware.** The check: switch the Manta off overnight, open
+the plugin the next morning, and the calendar should show today, not an old month.
 
 ## READ THIS FIRST — where the work stopped
+
+### 0.82.1 — the calendar opened on September every morning
+
+**Reported in December as "after my Manta shuts down, the calendar defaults to September 2026
+when I first open the plugin".** `lastDay`, the day saved by `leaveForNote` so that coming back
+from a note lands where you were, never expired. Warm reopens keep their React state and never
+read it; a cold start (first opening after power-off) restored it, so the calendar went back to
+the last day anyone had left for a note, months ago.
+
+The bookmark now carries `lastDayAt` and is honoured only on the calendar day it was written
+(`restorableDay` in `src/settings.ts`). A bookmark with no timestamp, written by 0.82.0 or
+earlier, is ignored, so the affected user is fixed by updating alone. `leaveForNote` now writes
+every time, because an unchanged day still needs a fresh timestamp.
+
 
 ### 0.82.0 — a meeting booked in another timezone showed two hours late
 

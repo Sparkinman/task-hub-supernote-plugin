@@ -3,6 +3,7 @@ import {
   hasCalendars,
   hasCollections,
   isConfigured,
+  restorableDay,
   toggleCalendar,
   toggleCollection,
   type ServerConfig,
@@ -92,5 +93,28 @@ describe('toggleCalendar', () => {
     const both = toggleCalendar(toggleCollection(base, A), A);
     expect(both.collectionUrls).toEqual([A]);
     expect(both.calendarUrls).toEqual([A]);
+  });
+});
+
+describe('restorableDay', () => {
+  const at = (iso: string) => new Date(iso).getTime();
+  const noon = new Date(2026, 11, 27, 12, 0);
+
+  it('reopens on the bookmarked day when it was left today', () => {
+    const cfg = {...base, lastDay: '2026-09-14', lastDayAt: new Date(2026, 11, 27, 8, 30).getTime()};
+    expect(restorableDay(cfg, noon)).toBe('2026-09-14');
+  });
+
+  it('lets the bookmark lapse overnight', () => {
+    const cfg = {...base, lastDay: '2026-12-26', lastDayAt: new Date(2026, 11, 26, 23, 50).getTime()};
+    expect(restorableDay(cfg, noon)).toBeNull();
+  });
+
+  it('ignores a bookmark written before it carried a time', () => {
+    expect(restorableDay({...base, lastDay: '2026-09-14', lastDayAt: 0}, noon)).toBeNull();
+  });
+
+  it('has nothing to restore when nothing was bookmarked', () => {
+    expect(restorableDay({...base, lastDayAt: at('2026-12-27T08:00:00')}, noon)).toBeNull();
   });
 });
